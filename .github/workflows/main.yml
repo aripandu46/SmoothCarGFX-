@@ -1,0 +1,35 @@
+name: Build SmoothCarGFX64 AML
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Android NDK
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26d
+
+      - name: Fetch AML headers & helpers
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader.git /tmp/aml
+          mkdir -p jni/include/mod
+          cp -r /tmp/aml/mod/* jni/include/mod/
+          cp -r /tmp/aml/include/* jni/include/ 2>/dev/null || true
+
+      - name: Build arm64-v8a .so
+        run: |
+          $ANDROID_NDK_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=jni/Android.mk NDK_APPLICATION_MK=jni/Application.mk
+
+      - name: Upload libSmoothCarGFX64.so
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmoothCarGFX64-arm64
+          path: libs/arm64-v8a/libSmoothCarGFX64.so
