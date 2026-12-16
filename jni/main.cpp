@@ -283,7 +283,7 @@ static void EnsureSceneTexture(int w, int h) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
 
-DECL_HOOK(EGLBoolean, eglSwapBuffers, EGLDisplay dpy, EGLSurface surface) {
+DECL_HOOK(EGLBoolean, eglSwapBuffers_Hook, EGLDisplay dpy, EGLSurface surface) {
     CheckLiveReload();
 
     if (g_cfg.enabled && dpy != EGL_NO_DISPLAY && surface != EGL_NO_SURFACE &&
@@ -366,7 +366,7 @@ DECL_HOOK(EGLBoolean, eglSwapBuffers, EGLDisplay dpy, EGLSurface surface) {
         }
     }
 
-    return eglSwapBuffers(dpy, surface);
+    return eglSwapBuffers_Hook(dpy, surface);
 }
 
 ON_MOD_LOAD() {
@@ -394,7 +394,7 @@ ON_MOD_LOAD() {
 
     void* hEGL = aml->GetLibHandle("libEGL.so");
     if (hEGL) {
-        HOOKSYM(eglSwapBuffers, hEGL, "eglSwapBuffers");
+        HOOKSYM(eglSwapBuffers_Hook, hEGL, "eglSwapBuffers");
         logger->Info("Hooked eglSwapBuffers successfully");
     } else {
         logger->Error("Failed to find libEGL.so");
